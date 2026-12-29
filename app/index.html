@@ -3,62 +3,107 @@
 <head>
 <meta charset="utf-8">
 <title>Mi Plato</title>
-<meta name="claude:search" content="Calculadora de calorías y macros en español. La persona carga sus datos y su actividad, elige un objetivo y ve un plato dividido en proteína, hidratos y grasa. También reconoce alimentos en una foto de comida. Fondo amarillo y plato blanco. Otros nombres: contador de calorías, calculadora de macros.">
+<meta name="claude:search" content="Calculadora de calorías y macros en español. Un inicio guiado pide datos, actividad y objetivo, y explica el resultado. Después se ve un plato dividido en proteína, hidratos y grasa, y se cambia el reparto con tres deslizadores que siempre suman 100. También reconoce alimentos en una foto. Fondo amarillo y plato blanco. Otros nombres: contador de calorías, calculadora de macros.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@700&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
-<body>
+<body data-vista="cargando">
 <header>
   <div class="ancho portada">
     <div>
-      <h1>Mi Plato</h1>
-      <p id="frase" aria-live="polite">Completá tus datos para ver tu plato.</p>
+      <h1 id="titulo" tabindex="-1">Mi Plato</h1>
+      <p id="frase">Buscando tus datos…</p>
       <ul id="macros"></ul>
       <p id="nota" class="chico"></p>
     </div>
     <div class="mesa" aria-hidden="true">
       <svg viewBox="0 0 24 200"><path d="M5 5v42q0 14 7 14t7-14V5M12 5v190"/></svg>
-      <div id="plato"><div><strong id="kcal">–</strong><span id="unidad">kcal por día</span></div></div>
+      <div id="plato"><div><strong id="centro"></strong><span id="unidad"></span></div></div>
       <svg viewBox="0 0 24 200"><path d="M10 195V5q11 18 10 58 0 34-10 38"/></svg>
     </div>
   </div>
 </header>
 <main class="ancho">
-  <form id="datos" novalidate>
-    <h2>Tus datos</h2>
-    <p id="estado" role="status">Buscando tus datos guardados…</p>
-    <div class="campos">
-      <label>Fórmula para <select id="sexo" name="sexo"><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></label>
-      <label>Edad (años) <input id="edad" name="edad" type="number" inputmode="numeric" min="1" max="110" value="30"></label>
-      <label>Peso (kg) <input id="peso" name="peso" type="number" inputmode="decimal" min="30" max="300" step="0.1" value="80"></label>
-      <label>Altura (cm) <input id="altura" name="altura" type="number" inputmode="numeric" min="120" max="230" value="180"></label>
-      <label>Días de entrenamiento por semana <select id="dias" name="dias"><option>0<option>1<option>2<option>3<option selected>4<option>5<option>6<option>7</select></label>
-      <label>Tipo <select id="tipo" name="tipo"><option value="fuerza">Fuerza</option><option value="aerobico">Aeróbico</option><option value="mixto" selected>Mixto</option></select></label>
-      <label>Duración habitual <select id="minutos" name="minutos"><option value="20">Menos de 30 minutos</option><option value="60" selected>30 minutos o más</option></select></label>
-      <label>Objetivo <select id="objetivo" name="objetivo"><option value="mantener">Mantener</option><option value="bajar">Bajar</option><option value="subir">Subir</option></select></label>
-    </div>
-    <fieldset>
-      <legend>¿Algo de esto te corresponde?</legend>
-      <label><input type="checkbox" id="c-embarazo" name="condiciones" value="embarazo"> Embarazo</label>
-      <label><input type="checkbox" id="c-lactancia" name="condiciones" value="lactancia"> Lactancia</label>
-      <label><input type="checkbox" id="c-diabetes" name="condiciones" value="diabetes"> Diabetes</label>
-      <label><input type="checkbox" id="c-renal" name="condiciones" value="renal"> Enfermedad renal</label>
-      <label><input type="checkbox" id="c-tca" name="condiciones" value="tca"> Antecedentes de trastorno alimentario</label>
-    </fieldset>
-    <button id="guardar" disabled>Guardar mis datos</button>
+  <p id="aviso" role="status" hidden></p>
+
+  <form id="guia" data-vista="datos" novalidate>
+    <section class="paso">
+      <h2 tabindex="-1">Sobre vos</h2>
+      <div class="campos">
+        <label>Fórmula para <select id="sexo" name="sexo"><option value="">Elegí</option><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></label>
+        <label>Edad (años) <input id="edad" name="edad" type="number" inputmode="numeric" min="1" max="110" required></label>
+        <label>Peso (kg) <input id="peso" name="peso" type="number" inputmode="decimal" min="30" max="300" step="0.1" required></label>
+        <label>Altura (cm) <input id="altura" name="altura" type="number" inputmode="numeric" min="120" max="230" required></label>
+      </div>
+      <p class="chico">La fórmula del metabolismo solo existe en estas dos versiones.</p>
+    </section>
+    <section class="paso">
+      <h2 tabindex="-1">Tu salud</h2>
+      <p>Marcá lo que te corresponda. Si no hay nada, seguí.</p>
+      <div class="opciones">
+        <label><input type="checkbox" id="c-embarazo" name="condiciones" value="embarazo"> Embarazo</label>
+        <label><input type="checkbox" id="c-lactancia" name="condiciones" value="lactancia"> Lactancia</label>
+        <label><input type="checkbox" id="c-diabetes" name="condiciones" value="diabetes"> Diabetes</label>
+        <label><input type="checkbox" id="c-renal" name="condiciones" value="renal"> Enfermedad renal</label>
+        <label><input type="checkbox" id="c-tca" name="condiciones" value="tca"> Antecedentes de trastorno alimentario</label>
+      </div>
+    </section>
+    <section class="paso">
+      <h2 tabindex="-1">Tu entrenamiento</h2>
+      <div class="campos">
+        <label>Días por semana <select id="dias" name="dias"><option value="0">Ninguno</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+        <label data-entrena>Tipo <select id="tipo" name="tipo"><option value="fuerza">Fuerza</option><option value="aerobico">Aeróbico</option><option value="mixto" selected>Mixto</option></select></label>
+        <label data-entrena>Duración habitual <select id="minutos" name="minutos"><option value="20">Menos de 30 minutos</option><option value="60" selected>30 minutos o más</option></select></label>
+      </div>
+      <p class="chico">Hasta 2 días por semana se calcula como nivel sedentario.</p>
+    </section>
+    <section class="paso" id="paso-objetivo">
+      <h2 tabindex="-1">Tu objetivo</h2>
+      <div class="opciones">
+        <label><input type="radio" id="o-mantener" name="objetivo" value="mantener" checked> Mantener mi peso</label>
+        <label><input type="radio" id="o-bajar" name="objetivo" value="bajar"> Bajar de peso</label>
+        <label><input type="radio" id="o-subir" name="objetivo" value="subir"> Subir de peso</label>
+      </div>
+      <p id="sin-bajar" hidden>Con tu peso y altura actuales no ofrecemos bajar.</p>
+      <label id="campo-ajuste" class="uno">Ritmo <select id="ajuste" name="ajuste"></select></label>
+    </section>
+    <section class="paso" id="resultado">
+      <h2 tabindex="-1">Tu resultado</h2>
+      <div id="explicacion"></div>
+      <fieldset id="elegir-reparto" class="opciones" hidden>
+        <legend>Tenés un reparto de macros propio. ¿Qué hacemos?</legend>
+        <label><input type="radio" id="r-mantener" name="reparto" value="mantener" checked> Mantener mi reparto</label>
+        <label><input type="radio" id="r-recomendado" name="reparto" value="recomendado"> Usar el recomendado</label>
+      </fieldset>
+    </section>
+    <p id="error" role="alert"></p>
+    <div class="botones"><button id="seguir">Seguir</button><button id="atras" type="button" class="suave">Atrás</button></div>
   </form>
-  <section id="foto" hidden>
+
+  <section id="vista-macros" data-vista="macros">
+    <div id="perfiles" class="perfiles" role="group" aria-label="Perfil de reparto">
+      <button type="button" value="recomendado">Recomendado</button>
+      <button type="button" value="mas_proteina">Más proteína</button>
+      <button type="button" value="personalizado">Personalizado</button>
+    </div>
+    <div id="deslizadores"></div>
+    <div id="avisos-macros" role="status"></div>
+    <div class="botones"><button id="guardar-macros" type="button">Guardar reparto</button><button id="volver-recomendado" type="button" class="suave">Volver a lo recomendado</button></div>
+  </section>
+
+  <section id="foto" data-vista="plato" hidden>
     <h2>Probá una foto de comida</h2>
     <p>Claude reconoce los alimentos y estima los gramos. Usa tu límite de Claude. No incluyas personas en la foto.</p>
     <label class="boton">Elegir o sacar una foto<input id="archivo" type="file"></label>
-    <button id="parar" type="button" hidden>Parar</button>
+    <button id="parar" type="button" class="suave" hidden>Parar</button>
     <p id="estado-foto" role="status"></p>
     <ul id="alimentos"></ul>
     <ul id="dudas"></ul>
   </section>
 </main>
 <footer class="ancho chico">Es una estimación para personas adultas, no un consejo médico. No la uses para calcular insulina.</footer>
+<nav id="nav" aria-label="Secciones" hidden><a href="#plato">Mi plato</a><a href="#macros">Macros</a><a href="#datos">Mis datos</a></nav>
 <script type="module" src="app.js"></script>
 </body>
 </html>
