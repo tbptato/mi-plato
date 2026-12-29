@@ -48,7 +48,7 @@ button:disabled{opacity:.55;cursor:default}
 #error:empty,#nota:empty,#macros:empty{display:none}
 #error{font-weight:600}
 main>[data-vista]{display:none}
-body[data-vista=datos] main>[data-vista=datos],body[data-vista=macros] main>[data-vista=macros],body[data-vista=plato] main>[data-vista=plato]{display:block}
+body[data-vista=datos] main>[data-vista=datos],body[data-vista=macros] main>[data-vista=macros],body[data-vista=buscar] main>[data-vista=buscar],body[data-vista=plato] main>[data-vista=plato]{display:block}
 .paso:not(.visible){display:none}
 .paso.visible~.paso.visible{margin-top:36px}
 h1:focus,h2:focus{outline:none}
@@ -81,4 +81,20 @@ body:is([data-vista=datos],[data-vista=macros]) .mesa svg,body[data-vista=macros
 body:is([data-vista=datos],[data-vista=macros]) #plato{width:132px;border-width:8px}
 body:is([data-vista=datos],[data-vista=macros]) #plato div{width:66%;font-size:12px;line-height:1.2}
 body:is([data-vista=datos],[data-vista=macros]) #centro{font-size:23px}
+body[data-vista=buscar] .mesa,body[data-vista=buscar] #macros{display:none}
+body[data-vista=buscar] .portada{grid-template-columns:minmax(0,1fr);padding-block:20px}
+search{display:grid;gap:6px;max-width:620px;font-weight:600}
+input[type=search]{width:100%;min-height:54px;padding:10px 18px;font-size:18px;border:1px solid var(--borde);border-radius:27px;background:var(--fondo)}
+#resultados,#ficha{max-width:620px}
+#resultados{list-style:none;margin:0;padding:0}
+#resultados li{border-bottom:1px solid var(--borde)}
+#resultados button{display:grid;grid-template-columns:1fr auto;gap:2px 16px;width:100%;min-height:64px;padding:10px 4px;border-radius:0;background:none;color:inherit;text-align:start;font-weight:600}
+#resultados small{font-size:14px;font-weight:400}
+#resultados small:last-child:nth-child(4){text-align:end}
+#resultados b{text-align:end;font-variant-numeric:tabular-nums}
+#ficha h2{margin-top:22px}#ficha-grupo{margin:4px 0}
+#ficha-kcal{font:700 40px/1 Gabarito,system-ui,sans-serif;margin:22px 0 6px}
+#ficha-kcal:empty,#ficha-avisos:empty,#ficha-otros:empty,#fuente:empty,#estado-busqueda:empty{display:none}
+#ficha-avisos{padding-inline-start:20px;display:grid;gap:8px}
+#ficha-otros{display:grid;gap:10px;justify-items:start}
 @media(max-width:700px){.portada{grid-template-columns:minmax(0,1fr);padding-block:22px;gap:18px}h1{font-size:36px}#frase{margin-block:8px 14px}.campos{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}body[data-vista=plato] .mesa{order:-1}.botones>button,.boton,#parar{width:100%;justify-content:center}main{gap:28px;padding-block:24px}}

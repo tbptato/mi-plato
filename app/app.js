@@ -1,6 +1,7 @@
 // Arranque, navegación y guardado.
 import { abrirAlmacen } from './almacen.js';
 import { crearGuia } from './guia.js';
+import { crearBuscador } from './pantalla-buscar.js';
 import { crearMacros } from './pantalla-macros.js';
 import { prepararFoto } from './pantalla-foto.js';
 import { MACROS, migrar, planDe } from './reparto.js';
@@ -18,10 +19,11 @@ const guia = crearGuia({ alCambiar: recordar, alTerminar: async (nuevoPerfil) =>
   return guardado;
 } });
 const macros = crearMacros({ alCambiar: recordar, alGuardar: guardar });
+const buscador = crearBuscador({ alCambiar: recordar });
 
 // Conserva lo escrito si la página se recarga por una versión nueva.
 function recordar() {
-  window.claude?.hot?.snapshot(() => ({ guia: guia.borrador(), macros: macros.borrador() }));
+  window.claude?.hot?.snapshot(() => ({ guia: guia.borrador(), macros: macros.borrador(), buscar: buscador.borrador() }));
 }
 
 function avisar(texto) {
@@ -65,7 +67,7 @@ function mostrarPlato() {
 function mostrarVista() {
   if (!abierta) return;
   const pedida = location.hash.slice(1);
-  const vista = !perfil ? 'datos' : ['macros', 'datos'].includes(pedida) ? pedida : 'plato';
+  const vista = !perfil ? 'datos' : ['buscar', 'macros', 'datos'].includes(pedida) ? pedida : 'plato';
   document.body.dataset.vista = vista;
   $('nav').hidden = !perfil;
   for (const a of $('nav').children) {
@@ -74,6 +76,7 @@ function mostrarVista() {
   }
   if (vista === 'datos') guia.abrir(perfil, borradores.guia ?? guia.borrador());
   if (vista === 'macros') macros.abrir(perfil, borradores.macros);
+  if (vista === 'buscar') buscador.abrir(perfil, borradores.buscar);
   if (vista === 'plato') mostrarPlato();
   borradores = {};
   scrollTo(0, 0);

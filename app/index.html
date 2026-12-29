@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mi Plato</title>
-<meta name="claude:search" content="Calculadora de calorías y macros en español. Un inicio guiado pide datos, actividad y objetivo, y explica el resultado. Después se ve un plato dividido en proteína, hidratos y grasa, y se cambia el reparto con tres deslizadores que siempre suman 100. También reconoce alimentos en una foto. Fondo amarillo y plato blanco. Otros nombres: contador de calorías, calculadora de macros.">
+<meta name="claude:search" content="Calculadora de calorías y macros en español. Un inicio guiado pide datos, actividad y objetivo, y explica el resultado. Después se ve un plato dividido en proteína, hidratos y grasa, y se cambia el reparto con tres deslizadores que siempre suman 100. También busca unos 900 alimentos de la tabla argentina SARA 2, con crudo y cocido por separado, y reconoce alimentos en una foto. Fondo amarillo y plato blanco. Otros nombres: contador de calorías, calculadora de macros.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@700&display=swap">
 <link rel="stylesheet" href="estilo.css">
@@ -92,6 +92,31 @@
     <div class="botones"><button id="guardar-macros" type="button">Guardar reparto</button><button id="volver-recomendado" type="button" class="suave">Volver a lo recomendado</button></div>
   </section>
 
+  <section id="vista-buscar" data-vista="buscar">
+    <search id="buscador">
+      <label for="consulta">Buscar un alimento</label>
+      <input id="consulta" type="search" autocomplete="off" enterkeyhint="search" placeholder="Arroz, pollo, manzana…">
+    </search>
+    <p id="estado-busqueda" role="status"></p>
+    <button id="reintentar" type="button" class="suave" hidden>Volver a intentar</button>
+    <ul id="resultados"></ul>
+    <article id="ficha" hidden>
+      <button id="volver" type="button" class="suave">Volver a los resultados</button>
+      <h2 id="ficha-nombre" tabindex="-1"></h2>
+      <p id="ficha-grupo" class="chico"></p>
+      <fieldset id="ficha-estados" class="opciones"></fieldset>
+      <div id="ficha-valores">
+        <label class="uno">Gramos <input id="gramos" type="number" inputmode="decimal" min="1" max="5000" step="1" value="100" required></label>
+        <p class="chico">Pesá solo la parte que se come, sin hueso, cáscara ni carozo.</p>
+        <p id="ficha-kcal" role="status"></p>
+        <table><tbody id="ficha-tabla"></tbody></table>
+      </div>
+      <ul id="ficha-avisos"></ul>
+      <div id="ficha-otros"></div>
+    </article>
+    <p id="fuente" class="chico"></p>
+  </section>
+
   <section id="foto" data-vista="plato" hidden>
     <h2>Probá una foto de comida</h2>
     <p>Claude reconoce los alimentos y estima los gramos. Usa tu límite de Claude. No incluyas personas en la foto.</p>
@@ -103,7 +128,7 @@
   </section>
 </main>
 <footer class="ancho chico">Es una estimación para personas adultas, no un consejo médico. No la uses para calcular insulina.</footer>
-<nav id="nav" aria-label="Secciones" hidden><a href="#plato">Mi plato</a><a href="#macros">Macros</a><a href="#datos">Mis datos</a></nav>
+<nav id="nav" aria-label="Secciones" hidden><a href="#plato">Mi plato</a><a href="#buscar">Alimentos</a><a href="#macros">Macros</a><a href="#datos">Mis datos</a></nav>
 <script type="module" src="app.js"></script>
 </body>
 </html>
