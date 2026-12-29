@@ -1,5 +1,6 @@
 // Pantalla principal: lo que se comió en el día frente al objetivo.
-import { COMIDAS, aDate, cantidadTexto, cantidadValida, fechaDe, moverFecha, ponerItem, quitarItem, sumar, tocaRespaldo, valores } from './diario.js';
+import { COMIDAS, aDate, cantidadTexto, cantidadValida, fechaDe, moverFecha, ponerFoto, ponerItem, quitarFoto, quitarItem, sumar, sumarDeFoto, tocaRespaldo, valores } from './diario.js';
+import { crearFotos } from './pantalla-foto.js';
 import { MACROS, planDe } from './reparto.js';
 import { $, MOTIVOS, NOMBRES, dato, encabezado, nuevo, numero, pintarAnillo } from './ui.js';
 
@@ -12,6 +13,7 @@ const ICONOS = {
   merienda: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v3M12 3v3"/>',
   colacion: '<path d="M12 8c-6-3-8 2-7 6s4 7 7 5c3 2 6-1 7-5s-1-9-7-6zM12 8c0-2 1-4 3-5"/>',
 };
+const CAMARA = '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>';
 const icono = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
 export function nombreDia(fecha, hoy = fechaDe()) {
@@ -108,7 +110,30 @@ export function crearHoy(app) {
       cabeza.append(k);
     }
     cabeza.append(mas);
+    if (!sinKcal) {
+      const camara = nuevo('button', '', { type: 'button', className: 'mas camara', disabled: !!fotos.aviso(fecha, c)?.ocupado, onclick: () => fotos.elegir(fecha, c) });
+      camara.innerHTML = icono(CAMARA);
+      camara.setAttribute('aria-label', `Foto de ${COMIDAS[c].toLowerCase()}`);
+      cabeza.append(camara);
+    }
     s.append(cabeza);
+    const propias = (dia?.fotos ?? []).filter((x) => x.comida === c), aviso = fotos.aviso(fecha, c);
+    if (propias.length || aviso) {
+      const tira = nuevo('div', '', { className: 'fotos' });
+      tira.append(...propias.map((x, i) => {
+        const b = nuevo('button', '', { type: 'button', onclick: () => verFoto(x) });
+        b.setAttribute('aria-label', `Ver foto ${i + 1} de ${COMIDAS[c].toLowerCase()}`);
+        b.append(nuevo('img', '', { src: x.img, alt: '', width: 56, height: 56 }));
+        return b;
+      }));
+      if (aviso) {
+        const p = nuevo('p', `${aviso.texto} `);
+        p.setAttribute('role', 'status');
+        p.append(nuevo('button', aviso.boton, { type: 'button', className: 'enlace', onclick: aviso.accion }));
+        tira.append(p);
+      }
+      s.append(tira);
+    }
     if (!lista.length) return s;
     const ul = nuevo('ul', '', { className: 'lista', id: `items-${c}`, hidden: cerradas.has(c) });
     const plegar = nuevo('button', '', { type: 'button', className: sinKcal ? 'plegar solo' : 'plegar franja' });
@@ -132,7 +157,7 @@ export function crearHoy(app) {
       const li = nuevo('li'), b = nuevo('button', '', { type: 'button', onclick: () => editar(i) });
       b.append(nuevo('span', i.nombre));
       if (!sinKcal) b.append(nuevo('b', dato(valores(i).kcal)));
-      b.append(nuevo('small', `${i.detalle} · ${cantidadTexto(i)}`));
+      b.append(nuevo('small', `${i.detalle} · ${cantidadTexto(i)}${i.foto ? ' · por foto' : ''}`));
       li.append(b);
       return li;
     }));
@@ -176,6 +201,34 @@ export function crearHoy(app) {
     const nuevoDia = await app.cambiar('dias', f, cambio);
     if (f === fecha) { vuelta++; dia = nuevoDia; pintar(); }
   }
+
+  const fotos = crearFotos(app, { guardar: cambiar, pintar });
+  let viendo = null;
+  function verFoto(x) {
+    const n = (dia?.items ?? []).filter((i) => i.foto === x.id).length;
+    viendo = { f: fecha, x, items: dia.items.filter((i) => i.foto === x.id) };
+    $('ver-foto-titulo').textContent = COMIDAS[x.comida];
+    $('ver-foto-img').src = x.img;
+    $('ver-foto-texto').textContent = n ? `De esta foto ${n === 1 ? 'salió 1 alimento' : `salieron ${n} alimentos`}.` : 'Esta foto no sumó alimentos.';
+    $('ver-foto-error').textContent = '';
+    $('foto-quitar-todo').hidden = !n;
+    $('foto-quitar').textContent = n ? 'Quitar solo la foto' : 'Quitar foto';
+    $('ver-foto').showModal();
+  }
+  async function sacarFoto(conAlimentos) {
+    const { f, x, items } = viendo;
+    try {
+      await app.cambiar('dias', f, (d) => quitarFoto(d, f, x.id, conAlimentos));
+      fotos.quitar(x.id);
+      await leer();
+      $('ver-foto').close();
+      avisar(conAlimentos ? 'Quitaste la foto y sus alimentos.' : 'Quitaste la foto.',
+        { f, texto: 'La foto está de vuelta.', volver: (d) => sumarDeFoto(ponerFoto(d, f, x), f, x.id, conAlimentos ? items : []) });
+    } catch { $('ver-foto-error').textContent = 'No se pudo quitar. Probá de nuevo.'; }
+  }
+  $('foto-quitar-todo').onclick = () => sacarFoto(true);
+  $('foto-quitar').onclick = () => sacarFoto(false);
+  $('ver-foto-cerrar').onclick = () => $('ver-foto').close();
 
   function avisar(texto, deshacer = null) {
     quitado = deshacer;
@@ -229,14 +282,14 @@ export function crearHoy(app) {
   };
   $('editar-quitar').onclick = () => {
     const item = editando, f = fecha;
-    terminar(() => cambiar(f, (d) => quitarItem(d, f, item.id)), `Quitaste ${item.nombre}.`, { f, item });
+    terminar(() => cambiar(f, (d) => quitarItem(d, f, item.id)), `Quitaste ${item.nombre}.`, { f, texto: `${item.nombre} está de vuelta.`, volver: (d) => ponerItem(d, f, item) });
   };
   $('editar-cancelar').onclick = () => $('editar').close();
   $('deshacer').onclick = async () => {
-    const { f, item } = quitado;
+    const { f, texto, volver } = quitado;
     try {
-      await cambiar(f, (d) => ponerItem(d, f, item));
-      avisar(`${item.nombre} está de vuelta.`);
+      await cambiar(f, volver);
+      avisar(texto);
     } catch { $('estado-dia').textContent = 'No se pudo deshacer. Probá de nuevo.'; }
   };
   $('dia-antes').onclick = () => ir(moverFecha(fecha, -1));
@@ -245,7 +298,7 @@ export function crearHoy(app) {
   $('respaldo-ir').onclick = () => app.irA('ajustes');
   $('respaldo-despues').onclick = () => app.cambiarPreferencias((p) => ({ version: 1, ...p, pospuesto: Date.now() })).then(pintar).catch(() => {});
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && document.body.dataset.vista === 'plato' && app.perfil && !$('editar').open) { pintar(); leer(); }
+    if (!document.hidden && document.body.dataset.vista === 'plato' && app.perfil && !document.querySelector('dialog[open]')) { pintar(); leer(); }
   });
 
   return {

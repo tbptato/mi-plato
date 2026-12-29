@@ -123,3 +123,21 @@ test('los cambios van en orden, sobre lo último guardado, y un error no traba l
   await cambiar('dias', 'd', () => null);
   assert.equal(m.size, 0);
 });
+
+test('las fotos se conservan al cambiar comidas, en el respaldo y al combinar', async () => {
+  const d = await import('../app/diario.js'), r = await import('../app/respaldo.js');
+  const f = '2026-12-29', foto = { id: 'f1', comida: 'cena', img: 'data:image/jpeg;base64,AAAA' };
+  const base = { kcal: 100, proteina_g: 1, hidratos_g: 1, grasa_g: 1, fibra_g: null, sodio_mg: null, alcohol_g: null };
+  const item = { id: 'i1', comida: 'cena', tipo: 'alimento', ref: 'x', nombre: 'Papa', detalle: 'Cocido', unidad: 'g', cantidad: 100, base, foto: 'f1' };
+  let dia = d.ponerFoto(null, f, foto);
+  dia = d.sumarDeFoto(d.sumarDeFoto(dia, f, 'f1', [item]), f, 'f1', [item]);
+  assert.equal(dia.items.length, 1);
+  assert.deepEqual(d.quitarItem(dia, f, 'i1').fotos, [foto]);
+  assert.deepEqual(d.limpiarDia(dia), dia);
+  assert.equal(d.limpiarDia({ ...dia, fotos: [{ ...foto, img: 'https://x.com/a.jpg' }] }), null);
+  assert.deepEqual(r.combinarDia(dia, dia), dia);
+  assert.deepEqual(r.combinarDia(null, dia), dia);
+  assert.deepEqual(d.quitarFoto(dia, f, 'f1', true), { version: 1, id: f, items: [] });
+  assert.equal(d.quitarFoto(dia, f, 'f1', false).items.length, 1);
+  assert.deepEqual(d.sumarDeFoto({ version: 1, id: f, items: [] }, f, 'f1', [item]).items, []);
+});

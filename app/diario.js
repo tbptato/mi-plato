@@ -57,14 +57,34 @@ export const cantidadTexto = (i) => {
 };
 export const cantidadValida = (n, unidad) => Number.isFinite(n) && n > 0 && n <= MAX_CANTIDAD[unidad];
 
+// Un día siempre conserva lo que no se está cambiando: comidas y fotos.
+function conDia(dia, fecha, cambios = {}) {
+  const { items = [], fotos = [] } = { items: dia?.items, fotos: dia?.fotos, ...cambios };
+  return { version: 1, id: fecha, items, ...(fotos.length ? { fotos } : {}) };
+}
+
 // Agrega, o reemplaza si ya estaba: reintentar no duplica.
 export function ponerItem(dia, fecha, item) {
   const items = dia?.items ?? [];
   const i = items.findIndex((x) => x.id === item.id);
-  return { version: 1, id: fecha, items: i < 0 ? [...items, item] : items.with(i, item) };
+  return conDia(dia, fecha, { items: i < 0 ? [...items, item] : items.with(i, item) });
 }
 export function quitarItem(dia, fecha, id) {
-  return { version: 1, id: fecha, items: (dia?.items ?? []).filter((x) => x.id !== id) };
+  return conDia(dia, fecha, { items: (dia?.items ?? []).filter((x) => x.id !== id) });
+}
+
+// Fotos: miniaturas dentro del día. Los alimentos que salieron de una foto llevan su id en `foto`.
+export const MAX_FOTOS = 15;
+export function ponerFoto(dia, fecha, foto) {
+  return conDia(dia, fecha, { fotos: [...(dia?.fotos ?? []).filter((x) => x.id !== foto.id), foto] });
+}
+export function quitarFoto(dia, fecha, id, conAlimentos) {
+  return conDia(dia, fecha, { fotos: (dia?.fotos ?? []).filter((x) => x.id !== id),
+    ...(conAlimentos ? { items: (dia?.items ?? []).filter((x) => x.foto !== id) } : {}) });
+}
+// Si la foto se quitó mientras se analizaba, no se suma nada.
+export function sumarDeFoto(dia, fecha, id, items) {
+  return dia?.fotos?.some((x) => x.id === id) ? items.reduce((d, i) => ponerItem(d, fecha, i), dia) : conDia(dia, fecha);
 }
 
 // Preferencias: favoritos, recientes y fechas del respaldo.
@@ -101,7 +121,7 @@ export function limpiarItem(x, conComida = true) {
     if (v === null ? OBLIGATORIOS.includes(n) : !numeroOk(v)) return null;
     b[n] = v;
   }
-  return { id: x.id, ...(conComida ? { comida: x.comida } : {}), ...a, nombre: x.nombre, detalle: x.detalle, base: b };
+  return { id: x.id, ...(conComida ? { comida: x.comida } : {}), ...a, nombre: x.nombre, detalle: x.detalle, base: b, ...(conComida && esId(x.foto) ? { foto: x.foto } : {}) };
 }
 export function limpiarReceta(r) {
   if (!esId(r?.id) || !texto(r.nombre, 80) || !Array.isArray(r.items) || !r.items.length || r.items.length > 60) return null;
@@ -111,8 +131,13 @@ export function limpiarReceta(r) {
   return { version: 1, id: r.id, nombre: r.nombre.trim(), items, porciones: r.porciones, peso_final: r.peso_final, guardada: numeroOkFecha(r.guardada) };
 }
 const numeroOkFecha = (n) => (Number.isFinite(n) && n > 0 ? n : 0);
+const limpiarFoto = (f) => (esId(f?.id) && Object.hasOwn(COMIDAS, f.comida) && typeof f.img === 'string' && f.img.length <= 60000
+  && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(f.img) ? { id: f.id, comida: f.comida, img: f.img } : null);
 export function limpiarDia(d) {
   if (!esFecha(d?.id) || !Array.isArray(d.items) || d.items.length > 200) return null;
   const items = d.items.map((i) => limpiarItem(i));
-  return items.includes(null) ? null : { version: 1, id: d.id, items };
+  const fotos = d.fotos ?? [];
+  if (!Array.isArray(fotos) || fotos.length > MAX_FOTOS) return null;
+  const limpias = fotos.map(limpiarFoto);
+  return items.includes(null) || limpias.includes(null) ? null : conDia(null, d.id, { items, fotos: limpias });
 }

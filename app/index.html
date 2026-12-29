@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>FAT TONY</title>
-<meta name="claude:search" content="FAT TONY: diario de comidas con calorías y macros, en español. Un inicio guiado calcula el objetivo; cada día tiene una tarjeta por comida donde se suman alimentos de la tabla argentina SARA 2, con crudo y cocido por separado, o recetas propias. Tiene semana con días registrados, resumen del día, favoritos, reparto de macros con deslizadores, respaldo en archivo y reconocimiento de alimentos en una foto. Fondo blanco y verde, con el dibujo de un pelado gordito sonriente. Otros nombres: Mi Plato, contador de calorías, calculadora de macros.">
+<meta name="claude:search" content="FAT TONY: diario de comidas con calorías y macros, en español. Un inicio guiado calcula el objetivo; cada día tiene una tarjeta por comida donde se suman alimentos de la tabla argentina SARA 2, con crudo y cocido por separado, o recetas propias. Tiene semana con días registrados, resumen del día, favoritos, reparto de macros con deslizadores, respaldo en archivo y una cámara en cada comida que guarda la foto en miniatura, reconoce los alimentos y suma sus macros. Fondo blanco y verde, con el dibujo de un pelado gordito sonriente. Otros nombres: Mi Plato, contador de calorías, calculadora de macros.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="tony.svg">
@@ -56,6 +56,21 @@
       <p id="editar-error" role="alert"></p>
       <div class="botones"><button>Guardar</button><button id="editar-quitar" type="button" class="suave">Quitar</button><button id="editar-cancelar" type="button" class="suave">Cancelar</button></div>
     </form>
+  </dialog>
+
+  <input id="archivo" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <dialog id="aviso-foto" aria-labelledby="aviso-foto-titulo">
+    <h2 id="aviso-foto-titulo">Foto de tu comida</h2>
+    <p id="aviso-foto-texto"></p>
+    <p>Que no salgan personas en la foto.</p>
+    <div class="botones"><button id="aviso-foto-si" type="button">Elegir foto</button><button id="aviso-foto-no" type="button" class="suave">Cancelar</button></div>
+  </dialog>
+  <dialog id="ver-foto" aria-labelledby="ver-foto-titulo">
+    <h2 id="ver-foto-titulo"></h2>
+    <img id="ver-foto-img" alt="Foto de la comida" width="200" height="200">
+    <p id="ver-foto-texto"></p>
+    <p id="ver-foto-error" role="alert"></p>
+    <div class="botones"><button id="ver-foto-cerrar" type="button">Cerrar</button><button id="foto-quitar-todo" type="button" class="suave">Quitar foto y sus alimentos</button><button id="foto-quitar" type="button" class="suave">Quitar solo la foto</button></div>
   </dialog>
 
   <form id="guia" data-vista="datos" novalidate>
@@ -200,16 +215,6 @@
     <p id="donde"></p>
     <h2>Fuentes</h2>
     <p>Alimentos: SARA 2, Ministerio de Salud de la Nación (2022), adaptada. Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/2.5/ar/" target="_blank" rel="noopener">CC BY-NC-SA 2.5 AR</a>.</p>
-  </section>
-
-  <section id="foto" data-vista="plato" hidden>
-    <h2>Probá una foto de comida</h2>
-    <p>Claude reconoce los alimentos y estima los gramos. Usa tu límite de Claude. No incluyas personas en la foto.</p>
-    <label class="boton">Elegir o sacar una foto<input id="archivo" type="file"></label>
-    <button id="parar" type="button" class="suave" hidden>Parar</button>
-    <p id="estado-foto" role="status"></p>
-    <ul id="alimentos"></ul>
-    <ul id="dudas"></ul>
   </section>
 </main>
 <footer class="ancho chico">Es una estimación para personas adultas, no un consejo médico. No la uses para calcular insulina.</footer>

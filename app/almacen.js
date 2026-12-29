@@ -3,13 +3,15 @@
 // Colecciones: 'raiz' (perfil, preferencias), 'dias' (uno por fecha) y 'recetas'.
 
 const ESPERA_MS = 15000;
-const PAGINA = 500;
+const PAGINA = 100; // los días con fotos pesan más
+const MAX_LOCAL = 3.5e6; // el navegador da unos 5 millones: se reserva lugar para las comidas
 
 // 'mi-plato' fue el primer nombre: no cambiarlo, ahí están los datos de cada persona.
 const claveLocal = (coleccion, id) => (coleccion === 'raiz' ? `mi-plato/${id}` : `mi-plato/${coleccion}/${id}`);
 
 const local = {
   lugar: 'este dispositivo',
+  hayLugar: () => Object.keys(localStorage).reduce((s, k) => s + k.length + localStorage.getItem(k).length, 0) < MAX_LOCAL,
   async leer(coleccion, id) { return JSON.parse(localStorage.getItem(claveLocal(coleccion, id))); },
   async guardar(coleccion, id, valor) {
     localStorage.setItem(claveLocal(coleccion, id), JSON.stringify(valor));
@@ -38,6 +40,7 @@ export async function abrirAlmacen() {
   const coleccion = (c) => db.collection(c === 'raiz' ? `data/users/${id}` : `data/users/${id}/lists/${c}`);
   return {
     lugar: 'tu cuenta de Claude',
+    hayLugar: () => true,
     // `fresco`: exige una respuesta confirmada, para no guardar encima de una copia vieja.
     async leer(c, doc, fresco = false) {
       const snap = await conLimite(coleccion(c).doc(doc).get());

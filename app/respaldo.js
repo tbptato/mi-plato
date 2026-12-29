@@ -1,9 +1,9 @@
 // Respaldo en JSON. Importar solo suma lo que falta: nunca borra ni reemplaza comidas.
 import { SIN_OBJETIVO } from './calculos.js';
-import { limpiarAcceso, limpiarDia, limpiarReceta } from './diario.js';
+import { MAX_FOTOS, limpiarAcceso, limpiarDia, limpiarReceta } from './diario.js';
 import { migrar } from './reparto.js';
 
-export const MAX_BYTES = 20 * 1024 * 1024;
+export const MAX_BYTES = 60 * 1024 * 1024;
 
 export function armarRespaldo({ perfil, preferencias, dias, recetas }, ahora) {
   // El identificador conserva el primer nombre para que sirvan los respaldos anteriores.
@@ -40,8 +40,9 @@ export function leerRespaldo(textoJson) {
 }
 
 export function combinarDia(actual, delRespaldo) {
-  const hay = new Set((actual?.items ?? []).map((i) => i.id));
-  return { version: 1, id: delRespaldo.id, items: [...(actual?.items ?? []), ...delRespaldo.items.filter((i) => !hay.has(i.id))] };
+  const juntar = (a = [], b = []) => [...a, ...b.filter((x) => !a.some((y) => y.id === x.id))];
+  const fotos = juntar(actual?.fotos, delRespaldo.fotos).slice(0, MAX_FOTOS);
+  return { version: 1, id: delRespaldo.id, items: juntar(actual?.items, delRespaldo.items), ...(fotos.length ? { fotos } : {}) };
 }
 export const combinarReceta = (actual, delRespaldo) => (actual && actual.guardada >= delRespaldo.guardada ? actual : delRespaldo);
 export function combinarFavoritos(p, favoritos) {

@@ -45,10 +45,6 @@ button:disabled{opacity:.55;cursor:default}
 .botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 .boton input{position:absolute;width:1px;height:1px;opacity:0}
 :focus-visible,.boton:focus-within{outline:3px solid var(--hidratos);outline-offset:3px}
-#alimentos{list-style:none;padding:0;max-width:620px}
-#alimentos li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--borde)}
-#alimentos span{display:block;font-size:14px}
-#alimentos b{text-align:right;flex:none}
 #aviso{margin:0;padding:12px 16px;border:1px solid var(--borde);border-radius:10px}
 #error:empty,#nota:empty,#macros:empty{display:none}
 #error{font-weight:600}
@@ -120,6 +116,13 @@ input[type=search]{width:100%;min-height:54px;padding:10px 18px;font-size:18px;b
 .cabeza p{margin:0;text-align:end;line-height:1.1;font-variant-numeric:tabular-nums}
 .cabeza small{display:block;font-size:12px;color:var(--tenue)}
 .mas{min-height:48px;width:48px;padding:0;justify-content:center;background:none;color:var(--accion);font-size:30px;line-height:1}
+.camara{margin-inline-start:-6px}
+.fotos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 14px 12px}
+.fotos>button{min-height:0;padding:0;border-radius:8px;background:none}
+.fotos img{display:block;width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--borde)}
+.fotos p{flex:1 1 200px;margin:0;font-size:14px}
+.enlace{display:inline;min-height:0;padding:6px 4px;background:none;color:var(--accion);text-decoration:underline}
+#ver-foto img{display:block;border-radius:10px;margin-top:14px}
 .plegar{width:100%;min-height:44px;padding:6px 8px;border-radius:0;background:var(--gris);color:inherit;font-weight:400;font-size:14px;align-items:center}
 .plegar.franja{display:grid}
 .solo{justify-content:space-between;padding-inline:14px}
@@ -162,4 +165,4 @@ input[type=text]{width:100%;min-height:46px;padding:8px 12px;border:1px solid va
 .accesos{display:grid;gap:10px}
 .accesos a{display:flex;align-items:center;min-height:56px;padding:10px 18px;border:1px solid var(--borde);border-radius:10px;color:inherit;font-weight:600;text-decoration:none}
 main a{color:inherit}
-@media(max-width:700px){.campos{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.botones>button,.boton,#parar{width:100%;justify-content:center}main{gap:28px;padding-block:14px 24px}}
+@media(max-width:700px){.campos{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.botones>button,.boton{width:100%;justify-content:center}main{gap:28px;padding-block:14px 24px}}

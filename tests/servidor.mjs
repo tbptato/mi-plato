@@ -16,7 +16,11 @@ window.claude = { hot: { snapshot: (f) => { window.foto = f; }, ready: (f) => { 
   downloads: { save: async (x) => { window.descargado = x; return { status: 'saved' }; } },
   user: { id: async () => 'prueba' },
   sample: { limits: async () => ({ images: { mediaTypes: ['image/jpeg', 'image/png'] } }),
-    json: async () => ({ alimentos: [{ nombre: 'milanesa <b>de carne</b>', estado: 'cocido', metodo: 'al horno', min: 120, probable: 150, max: 190, confianza: 'media' }], dudas: ['¿Le pusiste aceite?'] }) },
+    json: async (pedido, o) => { window.pedido = pedido; window.enviada = o.images[0];
+      await new Promise((si, no) => { setTimeout(si, window.demora ?? 300); o.signal.addEventListener('abort', () => no({ code: 'cancelled' })); });
+      if (window.fallaIA) throw { code: window.fallaIA };
+      const n = (t) => Number(pedido.split('\\n').find((l) => l.endsWith('|' + t)).split('|')[0]), g = { min: 100, probable: 150, max: 200, confianza: 'media' };
+      return { alimentos: [{ ...g, n: n('Papa, hervida'), nombre: 'papa', estado: 'cocido' }, { ...g, n: n('Papa, cruda'), nombre: 'papa <b>rara</b>', estado: 'cocido' }, { ...g, n: null, nombre: 'salsa casera', estado: 'cocido' }], dudas: ['¿Le pusiste aceite?'] }; } },
 }[n] ?? null) };
 </script>`;
 

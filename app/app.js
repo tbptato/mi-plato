@@ -4,7 +4,6 @@ import { alternarFavorito, anotarReciente, comidaPorHora } from './diario.js';
 import { crearGuia } from './guia.js';
 import { crearAjustes } from './pantalla-ajustes.js';
 import { crearBuscador } from './pantalla-buscar.js';
-import { prepararFoto } from './pantalla-foto.js';
 import { crearHoy, nombreDia } from './pantalla-hoy.js';
 import { crearMacros } from './pantalla-macros.js';
 import { crearRecetas } from './pantalla-recetas.js';
@@ -13,7 +12,6 @@ import { $ } from './ui.js';
 
 const VISTAS = ['plato', 'buscar', 'recetas', 'ajustes', 'macros', 'datos'];
 let borradores = {};
-let hayFoto = false;
 let abierta = false; // ya se decidió qué mostrar al entrar
 let comidaElegida = null;
 let recetaPedida = null;
@@ -94,7 +92,6 @@ function mostrarVista() {
   }
   if (antes === 'plato' && vista !== 'plato') hoy.limpiarAviso();
   if (vista !== 'buscar') buscador.paraReceta(null);
-  $('foto').hidden = !hayFoto || app.sinKcal();
   if (vista === 'datos') guia.abrir(app.perfil, borradores.guia ?? guia.borrador());
   if (vista === 'macros') macros.abrir(app.perfil, borradores.macros);
   if (vista === 'buscar') buscador.abrir(borradores.buscar);
@@ -115,10 +112,6 @@ async function iniciar(guardados) {
   recetas.restaurar(borradores.recetas);
   if (borradores.buscar?.receta && borradores.recetas) buscador.paraReceta(borradores.buscar.receta);
   addEventListener('hashchange', mostrarVista);
-  prepararFoto().then((si) => {
-    hayFoto = si;
-    $('foto').hidden = !si || app.sinKcal();
-  });
   const demora = setTimeout(() => avisar('Está tardando en abrir tus datos. Esperá un momento o recargá la página.'), 10000);
   try {
     const abierto = await abrirAlmacen();
