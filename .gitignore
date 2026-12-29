@@ -1,0 +1,7 @@
+# Se quedan en esta PC: plan de trabajo, configuración local y datos sin procesar
+CLAUDE.md
+docs/
+.claude/
+data/raw/
+node_modules/
+.env*

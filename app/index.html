@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Mi Plato</title>
+<meta name="claude:search" content="Calculadora de calorías y macros en español. La persona carga sus datos y su actividad, elige un objetivo y ve un plato dividido en proteína, hidratos y grasa. También reconoce alimentos en una foto de comida. Fondo amarillo y plato blanco. Otros nombres: contador de calorías, calculadora de macros.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <div class="ancho portada">
+    <div>
+      <h1>Mi Plato</h1>
+      <p id="frase" aria-live="polite">Completá tus datos para ver tu plato.</p>
+      <ul id="macros"></ul>
+      <p id="nota" class="chico"></p>
+    </div>
+    <div class="mesa" aria-hidden="true">
+      <svg viewBox="0 0 24 200"><path d="M5 5v42q0 14 7 14t7-14V5M12 5v190"/></svg>
+      <div id="plato"><div><strong id="kcal">–</strong><span id="unidad">kcal por día</span></div></div>
+      <svg viewBox="0 0 24 200"><path d="M10 195V5q11 18 10 58 0 34-10 38"/></svg>
+    </div>
+  </div>
+</header>
+<main class="ancho">
+  <form id="datos" novalidate>
+    <h2>Tus datos</h2>
+    <p id="estado" role="status">Buscando tus datos guardados…</p>
+    <div class="campos">
+      <label>Fórmula para <select id="sexo" name="sexo"><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select></label>
+      <label>Edad (años) <input id="edad" name="edad" type="number" inputmode="numeric" min="1" max="110" value="30"></label>
+      <label>Peso (kg) <input id="peso" name="peso" type="number" inputmode="decimal" min="30" max="300" step="0.1" value="80"></label>
+      <label>Altura (cm) <input id="altura" name="altura" type="number" inputmode="numeric" min="120" max="230" value="180"></label>
+      <label>Días de entrenamiento por semana <select id="dias" name="dias"><option>0<option>1<option>2<option>3<option selected>4<option>5<option>6<option>7</select></label>
+      <label>Tipo <select id="tipo" name="tipo"><option value="fuerza">Fuerza</option><option value="aerobico">Aeróbico</option><option value="mixto" selected>Mixto</option></select></label>
+      <label>Duración habitual <select id="minutos" name="minutos"><option value="20">Menos de 30 minutos</option><option value="60" selected>30 minutos o más</option></select></label>
+      <label>Objetivo <select id="objetivo" name="objetivo"><option value="mantener">Mantener</option><option value="bajar">Bajar</option><option value="subir">Subir</option></select></label>
+    </div>
+    <fieldset>
+      <legend>¿Algo de esto te corresponde?</legend>
+      <label><input type="checkbox" id="c-embarazo" name="condiciones" value="embarazo"> Embarazo</label>
+      <label><input type="checkbox" id="c-lactancia" name="condiciones" value="lactancia"> Lactancia</label>
+      <label><input type="checkbox" id="c-diabetes" name="condiciones" value="diabetes"> Diabetes</label>
+      <label><input type="checkbox" id="c-renal" name="condiciones" value="renal"> Enfermedad renal</label>
+      <label><input type="checkbox" id="c-tca" name="condiciones" value="tca"> Antecedentes de trastorno alimentario</label>
+    </fieldset>
+    <button id="guardar" disabled>Guardar mis datos</button>
+  </form>
+  <section id="foto" hidden>
+    <h2>Probá una foto de comida</h2>
+    <p>Claude reconoce los alimentos y estima los gramos. Usa tu límite de Claude. No incluyas personas en la foto.</p>
+    <label class="boton">Elegir o sacar una foto<input id="archivo" type="file"></label>
+    <button id="parar" type="button" hidden>Parar</button>
+    <p id="estado-foto" role="status"></p>
+    <ul id="alimentos"></ul>
+    <ul id="dudas"></ul>
+  </section>
+</main>
+<footer class="ancho chico">Es una estimación para personas adultas, no un consejo médico. No la uses para calcular insulina.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
