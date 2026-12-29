@@ -4,7 +4,7 @@ import { MAX_BYTES, armarRespaldo, combinarDia, combinarFavoritos, combinarRecet
 import { $, encabezado } from './ui.js';
 
 const ERRORES = {
-  no_json: 'Ese archivo no es un respaldo de Mi Plato.', otro_archivo: 'Ese archivo no es un respaldo de Mi Plato.',
+  no_json: 'Ese archivo no es un respaldo de FAT TONY.', otro_archivo: 'Ese archivo no es un respaldo de FAT TONY.',
   version: 'Ese respaldo es de una versión más nueva. Recargá la página y probá de nuevo.',
   danado: 'El archivo está dañado o tiene datos que no son válidos. No se importó nada.',
 };
@@ -36,12 +36,12 @@ export function crearAjustes(app) {
     try {
       const [dias, recetas] = await Promise.all([app.almacen.listar('dias'), app.almacen.listar('recetas')]);
       const r = armarRespaldo({ perfil: app.perfil, preferencias: app.preferencias, dias, recetas }, Date.now());
-      await descargar(`mi-plato-${fechaDe()}.json`, JSON.stringify(r));
+      await descargar(`fat-tony-${fechaDe()}.json`, JSON.stringify(r));
       decir(`Respaldo listo: ${cuantos(dias.length, 'día', 'días')} y ${cuantos(recetas.length, 'receta', 'recetas')}. Tiene datos personales: guardalo en un lugar tuyo.`);
       await app.cambiarPreferencias((p) => ({ version: 1, ...p, respaldo: Date.now() })).catch(() => {});
     } catch (e) {
       decir(e?.code === 'declined' ? 'No se guardó el archivo.'
-        : e?.code === 'host_unavailable' ? 'Esta app no puede guardar archivos. Abrí Mi Plato en un navegador o en la computadora.'
+        : e?.code === 'host_unavailable' ? 'Esta app no puede guardar archivos. Abrí FAT TONY en un navegador o en la computadora.'
           : 'No se pudo hacer el respaldo. Probá de nuevo.');
     }
     $('exportar').disabled = false;
@@ -101,7 +101,7 @@ export function crearAjustes(app) {
     $('importar').disabled = !app.almacen;
     if (descargar === null) {
       $('exportar').hidden = true;
-      decir('Acá no se pueden guardar archivos. Abrí Mi Plato en un navegador para hacer el respaldo.');
+      decir('Acá no se pueden guardar archivos. Abrí FAT TONY en un navegador para hacer el respaldo.');
     }
   }
 

@@ -5,6 +5,7 @@
 const ESPERA_MS = 15000;
 const PAGINA = 500;
 
+// 'mi-plato' fue el primer nombre: no cambiarlo, ahí están los datos de cada persona.
 const claveLocal = (coleccion, id) => (coleccion === 'raiz' ? `mi-plato/${id}` : `mi-plato/${coleccion}/${id}`);
 
 const local = {

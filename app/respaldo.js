@@ -6,6 +6,7 @@ import { migrar } from './reparto.js';
 export const MAX_BYTES = 20 * 1024 * 1024;
 
 export function armarRespaldo({ perfil, preferencias, dias, recetas }, ahora) {
+  // El identificador conserva el primer nombre para que sirvan los respaldos anteriores.
   return { app: 'mi-plato', version: 1, exportado: new Date(ahora).toISOString(), perfil,
     favoritos: preferencias?.favoritos ?? [], dias, recetas };
 }

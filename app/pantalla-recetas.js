@@ -1,6 +1,7 @@
 // Recetas propias: lista, ficha para sumarla al día y editor.
 import { cantidadTexto, cantidadValida, deAlimento, deReceta, esFavorito, olvidar, por100, porPorcion, sumar, valores } from './diario.js';
-import { $, encabezado, filasNutrientes, nuevo, numero } from './ui.js';
+import { planDe } from './reparto.js';
+import { $, encabezado, filasNutrientes, nuevo, numero, pintarResumen } from './ui.js';
 
 const VACIA = () => ({ id: crypto.randomUUID(), nombre: '', items: [], porciones: 4, peso_final: null });
 
@@ -54,8 +55,10 @@ export function crearRecetas(app) {
   function pintarFicha() {
     const n = $('rf-cantidad').valueAsNumber, u = $('rf-unidad').value, ok = cantidadValida(n, u);
     const v = ok ? valores(deReceta(abierta, n, u)) : null;
-    $('rf-kcal').textContent = !ok ? 'Escribí la cantidad' : app.sinKcal() ? '' : `${numero(v.kcal)} kcal`;
-    $('rf-tabla').replaceChildren(...(v ? filasNutrientes(v) : []));
+    $('rf-kcal').textContent = ok ? '' : 'Escribí la cantidad';
+    const plan = planDe(app.perfil);
+    pintarResumen($('rf-resumen'), app.sinKcal() ? null : v, plan.ok ? plan.kcal : 0);
+    $('rf-tabla').replaceChildren(...(v ? filasNutrientes(v, !app.sinKcal()) : []));
     $('rf-agregar').disabled = !ok;
     const fav = esFavorito(app.preferencias, { tipo: 'receta', ref: abierta.id });
     $('rf-favorito').textContent = fav ? 'Quitar de favoritos' : 'Guardar en favoritos';

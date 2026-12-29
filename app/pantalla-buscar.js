@@ -1,7 +1,8 @@
 // Buscador de alimentos: resultados, crudo o cocido, y valores para los gramos elegidos.
 import { cantidadValida, deAlimento, esFavorito } from './diario.js';
 import { ESTADOS, FUENTES, agrupar, alternativas, avisos, buscar, etiqueta, porGramos } from './alimentos.js';
-import { $, encabezado, filasNutrientes, nuevo, numero } from './ui.js';
+import { planDe } from './reparto.js';
+import { $, encabezado, filasNutrientes, nuevo, numero, pintarResumen } from './ui.js';
 
 const MAXIMO = 30;
 const TEXTOS = {
@@ -17,7 +18,7 @@ export function crearBuscador(app) {
   const alCambiar = app.recordar;
   let familias = null, cargando = null, familia = null, elegido = null, sinKcal = false;
   let receta = null; // nombre de la receta para la que se elige un ingrediente
-  let pendiente = null;
+  let pendiente = null, pestana = 'recientes';
 
   async function cargar() {
     cargando ??= fetch('alimentos.json').then((r) => {
@@ -47,10 +48,20 @@ export function crearBuscador(app) {
     return f && { f, a: f.versiones.find((a) => a.id === id) };
   };
 
-  // Accesos rápidos mientras no se escribe nada: favoritos y recientes.
+  const VACIOS = {
+    recientes: 'Lo que vayas registrando aparece acá.',
+    favoritos: 'Abrí un alimento o una receta y guardalo en favoritos.',
+    recetas: 'Todavía no creaste recetas.',
+  };
+  // Accesos rápidos mientras no se escribe nada.
   function atajos() {
-    const p = app.preferencias, bloque = (titulo, lista) => {
-      const filas = lista.map((x) => {
+    const p = app.preferencias, cual = receta && pestana === 'recetas' ? 'recientes' : pestana;
+    for (const b of $('pestanas').children) {
+      b.setAttribute('aria-pressed', b.value === cual);
+      b.hidden = b.value === 'recetas' && !!receta;
+    }
+    const lista = cual === 'recetas' ? (app.recetas() ?? []).map((r) => ({ tipo: 'receta', ref: r.id, unidad: 'porcion', cantidad: 1 })) : p?.[cual] ?? [];
+    const filas = lista.map((x) => {
         const alimento = x.tipo === 'alimento' ? buscarId(x.ref) : null;
         const plato = x.tipo === 'receta' && !receta ? app.recetas()?.find((r) => r.id === x.ref) : null;
         if (!alimento && !plato) return null;
@@ -64,19 +75,15 @@ export function crearBuscador(app) {
         li.append(b);
         return li;
       }).filter(Boolean);
-      if (!filas.length) return [];
-      const ul = nuevo('ul', '', { className: 'lista' });
-      ul.append(...filas);
-      return [nuevo('h2', titulo), ul];
-    };
-    $('atajos').replaceChildren(...bloque('Favoritos', p?.favoritos ?? []),
-      ...bloque('Recientes', (p?.recientes ?? []).filter((x) => !esFavorito(p, x))));
+    const ul = nuevo('ul', '', { className: 'lista' });
+    ul.append(...filas);
+    $('atajos').replaceChildren(filas.length ? ul : nuevo('p', VACIOS[cual]));
   }
 
   function listar() {
     if (!familias) return;
     const consulta = $('consulta').value.trim();
-    $('atajos').hidden = !!consulta;
+    $('atajos').hidden = $('pestanas').hidden = !!consulta;
     if (!consulta) atajos();
     const todas = buscar(familias, consulta);
     $('resultados').replaceChildren(...todas.slice(0, MAXIMO).map(fila));
@@ -118,8 +125,10 @@ export function crearBuscador(app) {
     $('ficha-avisos').replaceChildren(...(elegido ? avisos(familia, elegido) : []).map((a) => nuevo('li', TEXTOS[a])));
     if (!elegido) return;
     const g = $('gramos').valueAsNumber, v = cantidadValida(g, 'g') ? porGramos(elegido, g) : null;
-    $('ficha-kcal').textContent = !v ? 'Escribí los gramos' : sinKcal ? '' : `${numero(v.kcal)} kcal`;
-    $('ficha-tabla').replaceChildren(...(v ? filasNutrientes(v) : []));
+    $('ficha-kcal').textContent = v ? '' : 'Escribí los gramos';
+    const plan = planDe(app.perfil);
+    pintarResumen($('ficha-resumen'), sinKcal ? null : v, plan.ok ? plan.kcal : 0);
+    $('ficha-tabla').replaceChildren(...(v ? filasNutrientes(v, !sinKcal) : []));
     $('ficha-agregar').disabled = !v;
     $('ficha-agregar').textContent = receta ? 'Agregar a la receta' : app.textoAgregar();
     $('ficha-comida-fila').hidden = $('ficha-favorito').hidden = !!receta;
@@ -129,7 +138,7 @@ export function crearBuscador(app) {
 
   function mostrar(ficha) {
     $('ficha').hidden = !ficha;
-    for (const id of ['buscador', 'resultados', 'estado-busqueda', 'atajos', 'eligiendo']) $(id).hidden = ficha;
+    for (const id of ['buscador', 'resultados', 'estado-busqueda', 'atajos', 'pestanas', 'eligiendo']) $(id).hidden = ficha;
     if (!receta) $('eligiendo').hidden = true;
     if (!ficha) familia = elegido = null;
     scrollTo(0, 0);
@@ -162,6 +171,7 @@ export function crearBuscador(app) {
     pintarFicha();
     if (!guardado) $('ficha-error').textContent = 'No se pudo guardar. Probá de nuevo.';
   };
+  for (const b of $('pestanas').children) b.onclick = () => { pestana = b.value; atajos(); };
   $('eligiendo-cancelar').onclick = () => app.irA('recetas');
 
   function limpiar() {
@@ -172,7 +182,7 @@ export function crearBuscador(app) {
 
   async function abrir(borrador) {
     sinKcal = app.sinKcal();
-    encabezado(receta ? 'Elegí un ingrediente' : 'Agregar comida', receta ? `Para ${receta}.` : 'Buscá en la tabla o elegí uno de tus favoritos.');
+    encabezado(receta ? 'Elegí un ingrediente' : 'Agregar comida', receta ? `Para ${receta}.` : 'Buscá en la tabla o elegí uno de tus accesos rápidos.');
     if (borrador) { $('consulta').value = borrador.consulta ?? ''; $('gramos').value = borrador.gramos ?? 100; }
     $('reintentar').hidden = true;
     if (!familias) $('estado-busqueda').textContent = 'Abriendo la tabla de alimentos…';

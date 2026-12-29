@@ -1,4 +1,4 @@
-# Mi Plato
+# FAT TONY
 
 Diario de comidas con calorías y macros en español. Gratis, sin cuentas ni publicidad.
 

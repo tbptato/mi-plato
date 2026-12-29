@@ -1,4 +1,4 @@
-// Cálculos de Mi Plato. Funciones puras: no tocan la pantalla ni guardan datos.
+// Cálculos de la app. Funciones puras: no tocan la pantalla ni guardan datos.
 // Los resultados salen sin redondear; el redondeo es cosa de la interfaz.
 
 export const NIVELES = ['sedentario', 'tres', 'cuatro_cinco', 'seis'];

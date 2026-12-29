@@ -124,15 +124,15 @@ export function crearGuia({ alTerminar, alCambiar }) {
       encabezado('Mis datos', paso === RESULTADO ? 'Mirá qué cambia antes de guardar.' : 'Cambiá lo que necesites.');
       pintarPlato(null);
     } else {
-      encabezado('Mi Plato', paso === 0 ? 'Cinco pasos cortos para armar tu plato.' : 'Vamos bien.');
+      encabezado('Empecemos', paso === 0 ? 'Cinco pasos cortos para calcular tu objetivo.' : 'Vamos bien.');
       // El plato se va llenando a medida que se avanza.
       pintarPlato(null, String(paso + 1), 'de 5');
       const hecho = (paso + 1) * 20;
-      $('plato').style.background = `conic-gradient(var(--hidratos) 0 ${hecho}%, #efe7d8 0)`;
+      $('plato').style.background = `conic-gradient(var(--hidratos) 0 ${hecho}%, var(--vacio) 0)`;
     }
     $('error').textContent = '';
     $('atras').hidden = paso === 0;
-    $('seguir').textContent = paso === RESULTADO ? 'Guardar y ver mi plato' : anterior ? 'Ver cambios' : 'Seguir';
+    $('seguir').textContent = paso === RESULTADO ? 'Guardar y ver mi diario' : anterior ? 'Ver cambios' : 'Seguir';
     if (paso === RESULTADO) mostrarResultado();
     if (enfocar) {
       scrollTo(0, 0);

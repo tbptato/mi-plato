@@ -2,25 +2,23 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<title>Mi Plato</title>
-<meta name="claude:search" content="Diario de comidas con calorías y macros, en español. Un inicio guiado calcula el objetivo; cada día se suman alimentos de la tabla argentina SARA 2, con crudo y cocido por separado, o recetas propias, y un plato se va llenando. Tiene favoritos, reparto de macros con deslizadores, respaldo en archivo y reconocimiento de alimentos en una foto. Fondo amarillo y plato blanco. Otros nombres: contador de calorías, calculadora de macros.">
+<title>FAT TONY</title>
+<meta name="claude:search" content="FAT TONY: diario de comidas con calorías y macros, en español. Un inicio guiado calcula el objetivo; cada día tiene una tarjeta por comida donde se suman alimentos de la tabla argentina SARA 2, con crudo y cocido por separado, o recetas propias. Tiene semana con días registrados, resumen del día, favoritos, reparto de macros con deslizadores, respaldo en archivo y reconocimiento de alimentos en una foto. Fondo blanco y verde. Otros nombres: Mi Plato, contador de calorías, calculadora de macros.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body data-vista="cargando">
 <header>
+  <div class="barra"><div class="ancho"><strong class="marca">FAT TONY</strong></div></div>
   <div class="ancho portada">
     <div>
-      <h1 id="titulo" tabindex="-1">Mi Plato</h1>
+      <h1 id="titulo" tabindex="-1">FAT TONY</h1>
       <p id="frase">Buscando tus datos…</p>
-      <ul id="macros"></ul>
       <p id="nota" class="chico"></p>
     </div>
     <div class="mesa" aria-hidden="true">
-      <svg viewBox="0 0 24 200"><path d="M5 5v42q0 14 7 14t7-14V5M12 5v190"/></svg>
-      <div id="plato"><div><strong id="centro"></strong><span id="unidad"></span></div></div>
-      <svg viewBox="0 0 24 200"><path d="M10 195V5q11 18 10 58 0 34-10 38"/></svg>
+      <div id="plato" class="anillo"><div><strong id="centro"></strong><span id="unidad"></span></div></div>
     </div>
   </div>
 </header>
@@ -33,11 +31,20 @@
       <div class="botones"><button id="respaldo-ir" type="button">Hacer el respaldo</button><button id="respaldo-despues" type="button" class="suave">Ahora no</button></div>
     </div>
     <div class="fecha"><button id="dia-antes" type="button" class="suave" aria-label="Día anterior">‹</button><h2 id="dia" aria-live="polite">Hoy</h2><button id="dia-despues" type="button" class="suave" aria-label="Día siguiente">›</button></div>
-    <button id="agregar" type="button">Agregar comida</button>
+    <div id="semana" role="group" aria-label="Días de la semana"></div>
+    <div id="totales" class="franja"></div>
     <p id="estado-dia" role="status"></p>
     <button id="deshacer" type="button" class="suave" hidden>Deshacer</button>
     <button id="reintentar-dia" type="button" class="suave" hidden>Volver a intentar</button>
     <div id="comidas"></div>
+    <section id="resumen">
+      <h2>Resumen del día</h2>
+      <div class="resumen-dia">
+        <div id="dona" class="anillo" aria-hidden="true"><div><strong id="dona-centro"></strong><span id="dona-unidad"></span></div></div>
+        <div><p id="llevas"></p><ul id="macros"></ul></div>
+      </div>
+      <p id="sin-meta" class="chico"></p>
+    </section>
   </section>
   <dialog id="editar" aria-labelledby="editar-nombre">
     <form id="editar-form" novalidate>
@@ -100,7 +107,7 @@
         <label><input type="radio" id="r-recomendado" name="reparto" value="recomendado"> Usar el recomendado</label>
       </fieldset>
     </section>
-    <p id="tengo-respaldo" class="chico">¿Ya usabas Mi Plato? <a href="#ajustes">Traé tu respaldo</a>.</p>
+    <p id="tengo-respaldo" class="chico">¿Ya usabas la app? <a href="#ajustes">Traé tu respaldo</a>.</p>
     <p id="error" role="alert"></p>
     <div class="botones"><button id="seguir">Seguir</button><button id="atras" type="button" class="suave">Atrás</button></div>
   </form>
@@ -125,6 +132,7 @@
     <p id="estado-busqueda" role="status"></p>
     <button id="reintentar" type="button" class="suave" hidden>Volver a intentar</button>
     <ul id="resultados" class="lista"></ul>
+    <div id="pestanas" class="pestanas" role="group" aria-label="Accesos rápidos"><button type="button" value="recientes">Recientes</button><button type="button" value="favoritos">Favoritos</button><button type="button" value="recetas">Recetas</button></div>
     <div id="atajos"></div>
     <article id="ficha" hidden>
       <button id="volver" type="button" class="suave">Volver a los resultados</button>
@@ -135,6 +143,7 @@
         <label class="uno">Gramos <input id="gramos" type="number" inputmode="decimal" min="1" max="5000" step="any" value="100"></label>
         <p class="chico">Pesá solo la parte que se come, sin hueso, cáscara ni carozo.</p>
         <p id="ficha-kcal" class="kcal" role="status"></p>
+        <div id="ficha-resumen"></div>
         <table><tbody id="ficha-tabla"></tbody></table>
         <label id="ficha-comida-fila" class="uno">Comida <select id="ficha-comida"><option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="merienda">Merienda</option><option value="cena">Cena</option><option value="colacion">Colación</option></select></label>
         <p id="ficha-error" role="alert"></p>
@@ -155,6 +164,7 @@
       <ul id="rf-ingredientes"></ul>
       <div class="campos"><label>Cantidad <input id="rf-cantidad" type="number" inputmode="decimal" step="any" min="0"></label><label>Medida <select id="rf-unidad"></select></label></div>
       <p id="rf-kcal" class="kcal" role="status"></p>
+      <div id="rf-resumen"></div>
       <table><tbody id="rf-tabla"></tbody></table>
       <label class="uno">Comida <select id="rf-comida"><option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="merienda">Merienda</option><option value="cena">Cena</option><option value="colacion">Colación</option></select></label>
       <div class="botones"><button id="rf-agregar" type="button">Agregar a hoy</button><button id="rf-favorito" type="button" class="suave">Guardar en favoritos</button></div>
@@ -202,7 +212,7 @@
   </section>
 </main>
 <footer class="ancho chico">Es una estimación para personas adultas, no un consejo médico. No la uses para calcular insulina.</footer>
-<nav id="nav" aria-label="Secciones" hidden><a href="#plato">Hoy</a><a href="#buscar">Agregar</a><a href="#recetas">Recetas</a><a href="#ajustes">Ajustes</a></nav>
+<nav id="nav" aria-label="Secciones" hidden><a href="#plato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 1-5 0V3M4.5 3v18M17 21V3c-3 1.500-4 5-4 8s1.500 3 4 3"/></svg>Diario</a><a href="#buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Agregar</a><a href="#recetas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg>Recetas</a><a href="#macros"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5.500"/></svg>Macros</a><a href="#ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Ajustes</a></nav>
 <script type="module" src="app.js"></script>
 </body>
 </html>

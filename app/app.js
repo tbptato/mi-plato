@@ -50,7 +50,7 @@ const app = {
     return true;
   },
 
-  empezarAAgregar() { buscador.limpiar(); irA('buscar'); },
+  empezarAAgregar(comida) { if (comida) comidaElegida = comida; buscador.limpiar(); irA('buscar'); },
   recetas: () => recetas.lista(),
   cargarRecetas: () => recetas.cargar(),
   abrirReceta(acceso) { recetaPedida = acceso; irA('recetas'); },
@@ -87,7 +87,7 @@ function mostrarVista() {
   document.body.dataset.vista = vista;
   $('nav').hidden = !app.perfil;
   $('tengo-respaldo').hidden = !!app.perfil;
-  const grupo = ['macros', 'datos'].includes(vista) ? 'ajustes' : vista;
+  const grupo = vista === 'datos' ? 'ajustes' : vista;
   for (const a of $('nav').children) {
     if (a.hash === `#${grupo}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

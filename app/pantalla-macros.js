@@ -60,6 +60,7 @@ export function crearMacros({ alGuardar, alCambiar }) {
       const fijo = bloqueados.includes(m);
       valor.textContent = `${pct[m]}%`;
       rango.value = pct[m];
+      rango.style.setProperty('--v', `${pct[m]}%`);
       rango.disabled = !puedeMover(m, bloqueados);
       traba.textContent = fijo ? 'Bloqueado' : 'Bloquear';
       traba.setAttribute('aria-pressed', fijo);
