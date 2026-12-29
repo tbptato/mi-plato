@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, basename } from 'node:path';
 
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const FALSO = `<script>
 window.claude = { hot: { snapshot: (f) => { window.foto = f; }, ready: (f) => { const d = sessionStorage.getItem('hot'); sessionStorage.removeItem('hot'); f(d ? JSON.parse(d) : {}); } }, use: async (n) => ({
   db: { collection: (c) => { const k = (id) => 'db:' + c + '/' + id, meta = { fromCache: false };
