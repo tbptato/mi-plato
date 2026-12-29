@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mi Plato</title>
-<meta name="claude:search" content="Calculadora de calorías y macros en español. Un inicio guiado pide datos, actividad y objetivo, y explica el resultado. Después se ve un plato dividido en proteína, hidratos y grasa, y se cambia el reparto con tres deslizadores que siempre suman 100. También busca unos 900 alimentos de la tabla argentina SARA 2, con crudo y cocido por separado, y reconoce alimentos en una foto. Fondo amarillo y plato blanco. Otros nombres: contador de calorías, calculadora de macros.">
+<meta name="claude:search" content="Diario de comidas con calorías y macros, en español. Un inicio guiado calcula el objetivo; cada día se suman alimentos de la tabla argentina SARA 2, con crudo y cocido por separado, o recetas propias, y un plato se va llenando. Tiene favoritos, reparto de macros con deslizadores, respaldo en archivo y reconocimiento de alimentos en una foto. Fondo amarillo y plato blanco. Otros nombres: contador de calorías, calculadora de macros.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@700&display=swap">
 <link rel="stylesheet" href="estilo.css">
@@ -26,6 +26,29 @@
 </header>
 <main class="ancho">
   <p id="aviso" role="status" hidden></p>
+
+  <section id="vista-hoy" data-vista="plato">
+    <div id="respaldo-aviso" class="cartel" hidden>
+      <p>Hace más de un mes que no guardás un respaldo de tus datos.</p>
+      <div class="botones"><button id="respaldo-ir" type="button">Hacer el respaldo</button><button id="respaldo-despues" type="button" class="suave">Ahora no</button></div>
+    </div>
+    <div class="fecha"><button id="dia-antes" type="button" class="suave" aria-label="Día anterior">‹</button><h2 id="dia" aria-live="polite">Hoy</h2><button id="dia-despues" type="button" class="suave" aria-label="Día siguiente">›</button></div>
+    <button id="agregar" type="button">Agregar comida</button>
+    <p id="estado-dia" role="status"></p>
+    <button id="deshacer" type="button" class="suave" hidden>Deshacer</button>
+    <button id="reintentar-dia" type="button" class="suave" hidden>Volver a intentar</button>
+    <div id="comidas"></div>
+  </section>
+  <dialog id="editar" aria-labelledby="editar-nombre">
+    <form id="editar-form" novalidate>
+      <h2 id="editar-nombre"></h2>
+      <p id="editar-detalle" class="chico"></p>
+      <label class="uno"><span id="editar-unidad">Gramos</span> <input id="editar-cantidad" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label class="uno">Comida <select id="editar-comida"><option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="merienda">Merienda</option><option value="cena">Cena</option><option value="colacion">Colación</option></select></label>
+      <p id="editar-error" role="alert"></p>
+      <div class="botones"><button>Guardar</button><button id="editar-quitar" type="button" class="suave">Quitar</button><button id="editar-cancelar" type="button" class="suave">Cancelar</button></div>
+    </form>
+  </dialog>
 
   <form id="guia" data-vista="datos" novalidate>
     <section class="paso">
@@ -77,6 +100,7 @@
         <label><input type="radio" id="r-recomendado" name="reparto" value="recomendado"> Usar el recomendado</label>
       </fieldset>
     </section>
+    <p id="tengo-respaldo" class="chico">¿Ya usabas Mi Plato? <a href="#ajustes">Traé tu respaldo</a>.</p>
     <p id="error" role="alert"></p>
     <div class="botones"><button id="seguir">Seguir</button><button id="atras" type="button" class="suave">Atrás</button></div>
   </form>
@@ -93,28 +117,78 @@
   </section>
 
   <section id="vista-buscar" data-vista="buscar">
+    <div id="eligiendo" hidden><button id="eligiendo-cancelar" type="button" class="suave">Volver a la receta</button></div>
     <search id="buscador">
       <label for="consulta">Buscar un alimento</label>
       <input id="consulta" type="search" autocomplete="off" enterkeyhint="search" placeholder="Arroz, pollo, manzana…">
     </search>
     <p id="estado-busqueda" role="status"></p>
     <button id="reintentar" type="button" class="suave" hidden>Volver a intentar</button>
-    <ul id="resultados"></ul>
+    <ul id="resultados" class="lista"></ul>
+    <div id="atajos"></div>
     <article id="ficha" hidden>
       <button id="volver" type="button" class="suave">Volver a los resultados</button>
       <h2 id="ficha-nombre" tabindex="-1"></h2>
       <p id="ficha-grupo" class="chico"></p>
       <fieldset id="ficha-estados" class="opciones"></fieldset>
       <div id="ficha-valores">
-        <label class="uno">Gramos <input id="gramos" type="number" inputmode="decimal" min="1" max="5000" step="1" value="100" required></label>
+        <label class="uno">Gramos <input id="gramos" type="number" inputmode="decimal" min="1" max="5000" step="any" value="100"></label>
         <p class="chico">Pesá solo la parte que se come, sin hueso, cáscara ni carozo.</p>
-        <p id="ficha-kcal" role="status"></p>
+        <p id="ficha-kcal" class="kcal" role="status"></p>
         <table><tbody id="ficha-tabla"></tbody></table>
+        <label id="ficha-comida-fila" class="uno">Comida <select id="ficha-comida"><option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="merienda">Merienda</option><option value="cena">Cena</option><option value="colacion">Colación</option></select></label>
+        <p id="ficha-error" role="alert"></p>
+        <div class="botones"><button id="ficha-agregar" type="button">Agregar a hoy</button><button id="ficha-favorito" type="button" class="suave">Guardar en favoritos</button></div>
       </div>
       <ul id="ficha-avisos"></ul>
       <div id="ficha-otros"></div>
     </article>
     <p id="fuente" class="chico"></p>
+  </section>
+
+  <section id="vista-recetas" data-vista="recetas">
+    <p id="receta-estado" role="status"></p>
+    <div id="receta-lista"><button id="receta-nueva" type="button">Crear receta</button><ul id="recetas" class="lista"></ul></div>
+    <article id="receta-ficha" hidden>
+      <button id="rf-volver" type="button" class="suave">Volver a mis recetas</button>
+      <h2 id="rf-nombre" tabindex="-1"></h2>
+      <ul id="rf-ingredientes"></ul>
+      <div class="campos"><label>Cantidad <input id="rf-cantidad" type="number" inputmode="decimal" step="any" min="0"></label><label>Medida <select id="rf-unidad"></select></label></div>
+      <p id="rf-kcal" class="kcal" role="status"></p>
+      <table><tbody id="rf-tabla"></tbody></table>
+      <label class="uno">Comida <select id="rf-comida"><option value="desayuno">Desayuno</option><option value="almuerzo">Almuerzo</option><option value="merienda">Merienda</option><option value="cena">Cena</option><option value="colacion">Colación</option></select></label>
+      <div class="botones"><button id="rf-agregar" type="button">Agregar a hoy</button><button id="rf-favorito" type="button" class="suave">Guardar en favoritos</button></div>
+      <div class="botones"><button id="rf-editar" type="button" class="suave">Editar receta</button><button id="rf-borrar" type="button" class="suave">Borrar receta</button></div>
+    </article>
+    <form id="receta-editor" hidden novalidate>
+      <label class="uno">Nombre <input id="re-nombre" type="text" maxlength="80" autocomplete="off"></label>
+      <h2>Ingredientes</h2>
+      <ul id="re-items"></ul>
+      <button id="re-ingrediente" type="button" class="suave">Agregar ingrediente</button>
+      <label class="uno">¿Para cuántas porciones? <input id="re-porciones" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label class="uno">Peso total ya cocinado, en gramos (opcional) <input id="re-peso" type="number" inputmode="decimal" step="any" min="0"></label>
+      <p class="chico">Con ese peso vas a poder registrar por gramos. Pesá el plato terminado, sin la fuente: no es la suma de los ingredientes.</p>
+      <p id="re-total" role="status"></p>
+      <p id="re-error" role="alert"></p>
+      <div class="botones"><button id="re-guardar">Guardar receta</button><button id="re-cancelar" type="button" class="suave">Descartar cambios</button></div>
+    </form>
+  </section>
+
+  <section id="vista-ajustes" data-vista="ajustes">
+    <div id="ajustes-accesos" class="accesos"><a href="#datos">Mis datos y objetivo</a><a href="#macros">Reparto de macros</a></div>
+    <h2>Respaldo</h2>
+    <p>Un archivo con tus comidas, recetas, favoritos y datos. Sirve para no perderlos o pasarlos a otro teléfono.</p>
+    <div class="botones"><button id="exportar" type="button">Guardar respaldo</button><label class="boton suave">Importar respaldo<input id="importar" type="file" accept=".json,application/json"></label></div>
+    <p id="respaldo-estado" role="status"></p>
+    <div id="importar-resumen" class="cartel" hidden>
+      <p id="importar-texto"></p>
+      <label id="importar-perfil-fila"><input id="importar-perfil" type="checkbox"> Reemplazar también mis datos personales, objetivo y macros</label>
+      <div class="botones"><button id="importar-si" type="button">Importar</button><button id="importar-no" type="button" class="suave">Cancelar</button></div>
+    </div>
+    <h2>Privacidad</h2>
+    <p id="donde"></p>
+    <h2>Fuentes</h2>
+    <p>Alimentos: SARA 2, Ministerio de Salud de la Nación (2022), adaptada. Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/2.5/ar/" target="_blank" rel="noopener">CC BY-NC-SA 2.5 AR</a>.</p>
   </section>
 
   <section id="foto" data-vista="plato" hidden>
@@ -128,7 +202,7 @@
   </section>
 </main>
 <footer class="ancho chico">Es una estimación para personas adultas, no un consejo médico. No la uses para calcular insulina.</footer>
-<nav id="nav" aria-label="Secciones" hidden><a href="#plato">Mi plato</a><a href="#buscar">Alimentos</a><a href="#macros">Macros</a><a href="#datos">Mis datos</a></nav>
+<nav id="nav" aria-label="Secciones" hidden><a href="#plato">Hoy</a><a href="#buscar">Agregar</a><a href="#recetas">Recetas</a><a href="#ajustes">Ajustes</a></nav>
 <script type="module" src="app.js"></script>
 </body>
 </html>

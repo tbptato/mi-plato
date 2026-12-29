@@ -1,6 +1,7 @@
 // Buscador de alimentos: resultados, crudo o cocido, y valores para los gramos elegidos.
+import { cantidadValida, deAlimento, esFavorito } from './diario.js';
 import { ESTADOS, FUENTES, agrupar, alternativas, avisos, buscar, etiqueta, porGramos } from './alimentos.js';
-import { $, encabezado, nuevo, numero } from './ui.js';
+import { $, encabezado, filasNutrientes, nuevo, numero } from './ui.js';
 
 const MAXIMO = 30;
 const TEXTOS = {
@@ -11,11 +12,12 @@ const TEXTOS = {
   aceite: 'El aceite que uses para cocinar se suma aparte.',
   no_cierra: 'En la tabla original los números de este alimento no cierran entre sí. Tomalos con cuidado.',
 };
-const FILAS = [['proteina_g', 'Proteína'], ['hidratos_g', 'Hidratos'], ['grasa_g', 'Grasa'], ['fibra_g', 'Fibra'], ['alcohol_g', 'Alcohol'], ['sodio_mg', 'Sodio']];
-const decimal = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: n < 10 ? 1 : 0 });
 
-export function crearBuscador({ alCambiar }) {
+export function crearBuscador(app) {
+  const alCambiar = app.recordar;
   let familias = null, cargando = null, familia = null, elegido = null, sinKcal = false;
+  let receta = null; // nombre de la receta para la que se elige un ingrediente
+  let pendiente = null;
 
   async function cargar() {
     cargando ??= fetch('alimentos.json').then((r) => {
@@ -40,9 +42,43 @@ export function crearBuscador({ alCambiar }) {
     return li;
   }
 
+  const buscarId = (id) => {
+    const f = familias.find((x) => x.versiones.some((a) => a.id === id));
+    return f && { f, a: f.versiones.find((a) => a.id === id) };
+  };
+
+  // Accesos rápidos mientras no se escribe nada: favoritos y recientes.
+  function atajos() {
+    const p = app.preferencias, bloque = (titulo, lista) => {
+      const filas = lista.map((x) => {
+        const alimento = x.tipo === 'alimento' ? buscarId(x.ref) : null;
+        const plato = x.tipo === 'receta' && !receta ? app.recetas()?.find((r) => r.id === x.ref) : null;
+        if (!alimento && !plato) return null;
+        const li = nuevo('li'), b = nuevo('button', '', { type: 'button' });
+        b.append(nuevo('span', alimento ? alimento.f.nombre : plato.nombre), nuevo('small', alimento ? etiqueta(alimento.a) : 'Receta'));
+        b.onclick = () => {
+          if (plato) return app.abrirReceta(x);
+          $('gramos').value = x.cantidad;
+          abrirFicha(alimento.f, x.ref);
+        };
+        li.append(b);
+        return li;
+      }).filter(Boolean);
+      if (!filas.length) return [];
+      const ul = nuevo('ul', '', { className: 'lista' });
+      ul.append(...filas);
+      return [nuevo('h2', titulo), ul];
+    };
+    $('atajos').replaceChildren(...bloque('Favoritos', p?.favoritos ?? []),
+      ...bloque('Recientes', (p?.recientes ?? []).filter((x) => !esFavorito(p, x))));
+  }
+
   function listar() {
     if (!familias) return;
-    const consulta = $('consulta').value.trim(), todas = buscar(familias, consulta);
+    const consulta = $('consulta').value.trim();
+    $('atajos').hidden = !!consulta;
+    if (!consulta) atajos();
+    const todas = buscar(familias, consulta);
     $('resultados').replaceChildren(...todas.slice(0, MAXIMO).map(fila));
     $('estado-busqueda').textContent = !consulta ? ''
       : !todas.length ? 'No está en la tabla. Probá con una palabra más corta o con otro nombre.'
@@ -52,6 +88,7 @@ export function crearBuscador({ alCambiar }) {
 
   function abrirFicha(f, id = null) {
     familia = f;
+    pendiente = null;
     // Con varias versiones no se elige por la persona: equivocarse cambia mucho las cuentas.
     elegido = f.versiones.find((a) => a.id === id) ?? (f.versiones.length === 1 ? f.versiones[0] : null);
     $('ficha-nombre').textContent = f.nombre;
@@ -69,6 +106,7 @@ export function crearBuscador({ alCambiar }) {
     const otras = alternativas(familias, f);
     $('ficha-otros').replaceChildren(...(otras.length && f.versiones.some((a) => a.estado === 'crudo') ? [nuevo('p', 'Parecidos que sí están cocidos:')] : []),
       ...(f.versiones.some((a) => a.estado === 'crudo') ? otras : []).map((o) => nuevo('button', o.nombre, { type: 'button', className: 'suave', onclick: () => abrirFicha(o) })));
+    $('ficha-comida').value = app.comida();
     pintarFicha();
     mostrar(true);
     $('ficha-nombre').focus();
@@ -79,18 +117,20 @@ export function crearBuscador({ alCambiar }) {
     $('ficha-valores').hidden = !elegido;
     $('ficha-avisos').replaceChildren(...(elegido ? avisos(familia, elegido) : []).map((a) => nuevo('li', TEXTOS[a])));
     if (!elegido) return;
-    const campo = $('gramos'), v = campo.validity.valid ? porGramos(elegido, campo.valueAsNumber) : null;
+    const g = $('gramos').valueAsNumber, v = cantidadValida(g, 'g') ? porGramos(elegido, g) : null;
     $('ficha-kcal').textContent = !v ? 'Escribí los gramos' : sinKcal ? '' : `${numero(v.kcal)} kcal`;
-    $('ficha-tabla').replaceChildren(...(v ? FILAS : []).filter(([n]) => n !== 'alcohol_g' || v[n]).map(([n, nombre]) => {
-      const tr = nuevo('tr');
-      tr.append(nuevo('th', nombre, { scope: 'row' }), nuevo('td', v[n] === null ? 'sin dato' : `${decimal(v[n])} ${n.endsWith('mg') ? 'mg' : 'g'}`));
-      return tr;
-    }));
+    $('ficha-tabla').replaceChildren(...(v ? filasNutrientes(v) : []));
+    $('ficha-agregar').disabled = !v;
+    $('ficha-agregar').textContent = receta ? 'Agregar a la receta' : app.textoAgregar();
+    $('ficha-comida-fila').hidden = $('ficha-favorito').hidden = !!receta;
+    $('ficha-favorito').textContent = esFavorito(app.preferencias, { tipo: 'alimento', ref: elegido.id }) ? 'Quitar de favoritos' : 'Guardar en favoritos';
+    $('ficha-error').textContent = '';
   }
 
   function mostrar(ficha) {
     $('ficha').hidden = !ficha;
-    for (const id of ['buscador', 'resultados', 'estado-busqueda']) $(id).hidden = ficha;
+    for (const id of ['buscador', 'resultados', 'estado-busqueda', 'atajos', 'eligiendo']) $(id).hidden = ficha;
+    if (!receta) $('eligiendo').hidden = true;
     if (!ficha) familia = elegido = null;
     scrollTo(0, 0);
   }
@@ -106,9 +146,33 @@ export function crearBuscador({ alCambiar }) {
     alCambiar();
   };
 
-  async function abrir(perfil, borrador) {
-    sinKcal = !!perfil?.condiciones?.includes('tca');
-    encabezado('Alimentos', 'Para consultar. Todavía no se suman a tu día.');
+  $('ficha-comida').onchange = () => app.elegirComida($('ficha-comida').value);
+  $('ficha-agregar').onclick = async () => {
+    const gramos = $('gramos').valueAsNumber;
+    if (receta) return app.ingredienteElegido(elegido, gramos);
+    pendiente ??= crypto.randomUUID(); // reintentar no duplica
+    $('ficha-agregar').disabled = true;
+    const guardado = await app.agregar({ id: pendiente, comida: $('ficha-comida').value, ...deAlimento(elegido, gramos) });
+    if (guardado) { pendiente = null; limpiar(); } else $('ficha-error').textContent = 'No se pudo guardar. Probá de nuevo.';
+    $('ficha-agregar').disabled = false;
+  };
+  $('ficha-favorito').onclick = async () => {
+    const g = $('gramos').valueAsNumber;
+    const guardado = await app.favorito({ tipo: 'alimento', ref: elegido.id, unidad: 'g', cantidad: cantidadValida(g, 'g') ? g : 100 });
+    pintarFicha();
+    if (!guardado) $('ficha-error').textContent = 'No se pudo guardar. Probá de nuevo.';
+  };
+  $('eligiendo-cancelar').onclick = () => app.irA('recetas');
+
+  function limpiar() {
+    $('consulta').value = '';
+    $('gramos').value = 100;
+    familia = elegido = null;
+  }
+
+  async function abrir(borrador) {
+    sinKcal = app.sinKcal();
+    encabezado(receta ? 'Elegí un ingrediente' : 'Agregar comida', receta ? `Para ${receta}.` : 'Buscá en la tabla o elegí uno de tus favoritos.');
     if (borrador) { $('consulta').value = borrador.consulta ?? ''; $('gramos').value = borrador.gramos ?? 100; }
     $('reintentar').hidden = true;
     if (!familias) $('estado-busqueda').textContent = 'Abriendo la tabla de alimentos…';
@@ -124,8 +188,10 @@ export function crearBuscador({ alCambiar }) {
     const abierta = borrador?.clave && familias.find((f) => f.clave === borrador.clave);
     if (abierta) return abrirFicha(abierta, borrador.id);
     if (familia) pintarFicha(); else { mostrar(false); listar(); }
+    if (!familia && !app.recetas()) app.cargarRecetas().then(() => { if (!familia && !$('consulta').value) atajos(); }).catch(() => {});
   }
-  $('reintentar').onclick = () => abrir({ condiciones: sinKcal ? ['tca'] : [] });
+  $('reintentar').onclick = () => abrir();
 
-  return { abrir, borrador: () => ({ consulta: $('consulta').value, gramos: $('gramos').value, clave: familia?.clave, id: elegido?.id }) };
+  return { abrir, limpiar, paraReceta(nombre) { receta = nombre; if (nombre) limpiar(); }, receta: () => receta,
+    borrador: () => ({ receta, consulta: $('consulta').value, gramos: $('gramos').value, clave: familia?.clave, id: elegido?.id }) };
 }

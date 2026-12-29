@@ -6,10 +6,14 @@ import { extname, join, basename } from 'node:path';
 
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const FALSO = `<script>
-window.claude = { use: async (n) => ({
-  db: { doc: (r) => ({
-    get: async () => { const v = localStorage.getItem('db:' + r); return { exists: !!v, data: () => JSON.parse(v), metadata: { fromCache: false } }; },
-    set: async (v) => localStorage.setItem('db:' + r, JSON.stringify(v)) }) },
+window.claude = { hot: { snapshot: (f) => { window.foto = f; }, ready: (f) => { const d = sessionStorage.getItem('hot'); sessionStorage.removeItem('hot'); f(d ? JSON.parse(d) : {}); } }, use: async (n) => ({
+  db: { collection: (c) => { const k = (id) => 'db:' + c + '/' + id, meta = { fromCache: false };
+    const snap = (id) => { const v = localStorage.getItem(k(id)); return { id, exists: !!v, data: () => v ? Object.freeze(JSON.parse(v)) : undefined, metadata: meta }; };
+    if (c.split('/').length % 2 === 0) throw new TypeError('ruta de documento: ' + c);
+    const consulta = (min, max) => ({ orderBy: () => consulta(min, max), where: (f, op, v) => consulta(v, max), limit: (n) => consulta(min, n),
+      get: async () => { const docs = Object.keys(localStorage).filter((x) => x.startsWith(k('')) && !x.slice(k('').length).includes('/')).map((x) => snap(x.slice(k('').length))).filter((d) => min == null || d.data().id > min).sort((a, b) => a.id < b.id ? -1 : 1).slice(0, max); return { docs, size: docs.length, metadata: meta }; } });
+    return { ...consulta(null, 1000), doc: (id) => ({ get: async () => snap(id), set: async (v) => { if (window.fallar) throw { code: 'unavailable' }; localStorage.setItem(k(id), JSON.stringify(v)); }, delete: async () => localStorage.removeItem(k(id)) }) }; } },
+  downloads: { save: async (x) => { window.descargado = x; return { status: 'saved' }; } },
   user: { id: async () => 'prueba' },
   sample: { limits: async () => ({ images: { mediaTypes: ['image/jpeg', 'image/png'] } }),
     json: async () => ({ alimentos: [{ nombre: 'milanesa <b>de carne</b>', estado: 'cocido', metodo: 'al horno', min: 120, probable: 150, max: 190, confianza: 'media' }], dudas: ['¿Le pusiste aceite?'] }) },

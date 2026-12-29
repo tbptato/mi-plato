@@ -11,8 +11,9 @@ header{background:var(--banda)}
 #frase{font-size:18px;max-width:42ch}
 .chico{font-size:14px}
 #macros{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-#macros li{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center;font-size:18px}
-#macros i{width:16px;height:16px;border-radius:50%;border:1px solid #fff}
+#macros li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:17px}
+#macros i{display:block;height:12px;border-radius:6px;overflow:hidden}
+#macros li>i{grid-column:1/-1;background:#fff;border:1px solid #cbbda6}
 #macros b{font-variant-numeric:tabular-nums}
 .mesa{display:flex;justify-content:center;align-items:center;gap:14px}
 .mesa svg{width:20px;height:190px;fill:none;stroke:var(--tinta);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
@@ -48,7 +49,7 @@ button:disabled{opacity:.55;cursor:default}
 #error:empty,#nota:empty,#macros:empty{display:none}
 #error{font-weight:600}
 main>[data-vista]{display:none}
-body[data-vista=datos] main>[data-vista=datos],body[data-vista=macros] main>[data-vista=macros],body[data-vista=buscar] main>[data-vista=buscar],body[data-vista=plato] main>[data-vista=plato]{display:block}
+body[data-vista=datos] main>[data-vista=datos],body[data-vista=macros] main>[data-vista=macros],body[data-vista=buscar] main>[data-vista=buscar],body[data-vista=recetas] main>[data-vista=recetas],body[data-vista=ajustes] main>[data-vista=ajustes],body[data-vista=plato] main>[data-vista=plato]{display:block}
 .paso:not(.visible){display:none}
 .paso.visible~.paso.visible{margin-top:36px}
 h1:focus,h2:focus{outline:none}
@@ -81,20 +82,46 @@ body:is([data-vista=datos],[data-vista=macros]) .mesa svg,body[data-vista=macros
 body:is([data-vista=datos],[data-vista=macros]) #plato{width:132px;border-width:8px}
 body:is([data-vista=datos],[data-vista=macros]) #plato div{width:66%;font-size:12px;line-height:1.2}
 body:is([data-vista=datos],[data-vista=macros]) #centro{font-size:23px}
-body[data-vista=buscar] .mesa,body[data-vista=buscar] #macros{display:none}
-body[data-vista=buscar] .portada{grid-template-columns:minmax(0,1fr);padding-block:20px}
+body:is([data-vista=buscar],[data-vista=recetas],[data-vista=ajustes]) :is(.mesa,#macros){display:none}
+body:is([data-vista=buscar],[data-vista=recetas],[data-vista=ajustes]) .portada{grid-template-columns:minmax(0,1fr);padding-block:20px}
 search{display:grid;gap:6px;max-width:620px;font-weight:600}
 input[type=search]{width:100%;min-height:54px;padding:10px 18px;font-size:18px;border:1px solid var(--borde);border-radius:27px;background:var(--fondo)}
-#resultados,#ficha{max-width:620px}
-#resultados{list-style:none;margin:0;padding:0}
-#resultados li{border-bottom:1px solid var(--borde)}
-#resultados button{display:grid;grid-template-columns:1fr auto;gap:2px 16px;width:100%;min-height:64px;padding:10px 4px;border-radius:0;background:none;color:inherit;text-align:start;font-weight:600}
-#resultados small{font-size:14px;font-weight:400}
-#resultados small:last-child:nth-child(4){text-align:end}
-#resultados b{text-align:end;font-variant-numeric:tabular-nums}
+.lista,#ficha,#vista-hoy,#vista-recetas,#vista-ajustes,#atajos{max-width:620px}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{border-bottom:1px solid var(--borde)}
+.lista button{display:grid;grid-template-columns:1fr auto;gap:2px 16px;width:100%;min-height:64px;padding:10px 4px;border-radius:0;background:none;color:inherit;text-align:start;font-weight:600}
+.lista small{font-size:14px;font-weight:400}
+.lista small:last-child:nth-child(4){text-align:end}
+.lista b{text-align:end;font-variant-numeric:tabular-nums}
 #ficha h2{margin-top:22px}#ficha-grupo{margin:4px 0}
-#ficha-kcal{font:700 40px/1 Gabarito,system-ui,sans-serif;margin:22px 0 6px}
-#ficha-kcal:empty,#ficha-avisos:empty,#ficha-otros:empty,#fuente:empty,#estado-busqueda:empty{display:none}
+.kcal{font:700 40px/1 Gabarito,system-ui,sans-serif;margin:22px 0 6px}
+.kcal:empty,#ficha-avisos:empty,#ficha-otros:empty,#fuente:empty,#estado-busqueda:empty{display:none}
 #ficha-avisos{padding-inline-start:20px;display:grid;gap:8px}
 #ficha-otros{display:grid;gap:10px;justify-items:start}
+#vista-hoy>button{margin-bottom:12px}
+#agregar{width:100%;justify-content:center;min-height:58px;font-size:18px}
+.fecha{display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center;margin-bottom:16px}
+.fecha button{padding:0;justify-content:center;font-size:24px}
+.fecha h2{font-size:26px}
+#comidas h3{display:flex;justify-content:space-between;margin:24px 0 0;font:700 20px/1.2 Gabarito,system-ui,sans-serif}
+#comidas h3 span{font-variant-numeric:tabular-nums}
+.cartel{border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:20px}
+.cartel p{margin-top:0}
+#importar-perfil-fila{display:flex;gap:12px;align-items:center}
+dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:22px;padding:24px;background:var(--fondo);color:var(--tinta)}
+dialog::backdrop{background:#1d1424b3}
+dialog h2{font-size:26px}
+.uno{margin-top:16px}
+[role=alert]{font-weight:600}
+[role=alert]:empty,[role=status]:empty{display:none}
+input[type=text]{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--borde);border-radius:10px;background:var(--fondo)}
+#atajos h2,#vista-recetas form h2,#vista-ajustes h2{font-size:24px;margin:28px 0 8px}
+#re-items{list-style:none;padding:0;margin:0 0 14px}
+#re-items li{display:grid;grid-template-columns:minmax(0,1fr) 88px auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--borde)}
+#re-items label{font-weight:600}#re-items small{display:block;font-weight:400;font-size:14px}
+#re-items button{padding:8px 12px;min-height:44px;width:auto;font-size:14px}
+#rf-nombre{margin-top:22px}
+.accesos{display:grid;gap:10px}
+.accesos a{display:flex;align-items:center;min-height:56px;padding:10px 18px;border:1px solid var(--borde);border-radius:14px;color:inherit;font-weight:600;text-decoration:none}
+main a{color:inherit}
 @media(max-width:700px){.portada{grid-template-columns:minmax(0,1fr);padding-block:22px;gap:18px}h1{font-size:36px}#frase{margin-block:8px 14px}.campos{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}body[data-vista=plato] .mesa{order:-1}.botones>button,.boton,#parar{width:100%;justify-content:center}main{gap:28px;padding-block:24px}}
